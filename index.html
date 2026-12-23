@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e13">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxMTE1MWQiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhZTYyIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMjIgMThsMjAgMjhNNDIgMThMMjIgNDYiIHN0cm9rZT0iI2YxZDQ5YSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
+  <meta name="description" content="本地音频驱动的三维虚拟演唱会：节奏动作、舞台灯光、粒子与 LRC 同步歌词。">
+  <title>虚拟薛之谦 · Virtual Live</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="虚拟薛之谦演唱会首页">
+        <span class="brand-mark">X</span>
+        <span><strong>VIRTUAL XUE</strong><small>虚拟演唱会 · 非官方粉丝作品</small></span>
+      </a>
+      <div class="top-actions">
+        <button id="help-button" class="text-button" type="button">使用说明</button>
+        <button id="import-button" class="primary-button" type="button">导入歌曲 / 歌词</button>
+      </div>
+    </header>
+
+    <main id="stage-shell">
+      <section id="scene-wrap" aria-label="三维虚拟演唱会舞台">
+        <img id="poster" alt="白发红挑染猫耳卡通歌手预览">
+        <canvas id="stage-canvas" aria-label="可拖动旋转的三维虚拟歌手"></canvas>
+        <div id="scene-status" role="status">正在搭建舞台…</div>
+        <div id="empty-overlay">
+          <p class="eyebrow">LOCAL LIVE SESSION</p>
+          <h1>让歌声，登上这束光里。</h1>
+          <p>选择本地歌曲与 LRC 歌词，角色会随节奏摇摆，灯光与粒子随音乐变化。文件不会上传。</p>
+          <button id="empty-import" class="primary-button large" type="button">选择我的第一首歌</button>
+          <small>支持 MP3、WAV、OGG、LRC · 刷新后需重新导入</small>
+        </div>
+        <div id="scene-tools" aria-label="舞台显示控制">
+          <button id="reset-camera" class="glass-button" type="button">复位视角</button>
+          <button id="toggle-effects" class="glass-button" type="button" aria-pressed="true">演出效果：开</button>
+          <button id="fullscreen-button" class="glass-button" type="button">全屏</button>
+        </div>
+      </section>
+
+      <aside id="side-panel" aria-label="歌词与歌单">
+        <section class="now-playing">
+          <p class="eyebrow">CURRENT PERFORMANCE</p>
+          <h2 id="song-title">等待一首歌曲</h2>
+          <p id="song-subtitle">导入后，这里会显示当前演出</p>
+        </section>
+        <div class="panel-tabs" role="tablist" aria-label="侧栏视图">
+          <button id="lyrics-tab" role="tab" aria-selected="true" aria-controls="lyrics-view" type="button">同步歌词</button>
+          <button id="playlist-tab" role="tab" aria-selected="false" aria-controls="playlist-view" type="button">演出歌单 <span id="track-count">0</span></button>
+        </div>
+        <section id="lyrics-view" role="tabpanel" aria-labelledby="lyrics-tab">
+          <div id="lyrics-empty" class="panel-empty">
+            <strong>歌词会与旋律一起抵达</strong>
+            <p>将音频和同名 LRC 一起导入，即可逐句高亮。点击歌词可跳转到对应时间。</p>
+          </div>
+          <ol id="lyrics-list" aria-label="可点击的同步歌词"></ol>
+        </section>
+        <section id="playlist-view" role="tabpanel" aria-labelledby="playlist-tab" hidden>
+          <div id="playlist-empty" class="panel-empty">当前会话还没有歌曲。</div>
+          <ol id="playlist"></ol>
+          <button id="clear-playlist" class="danger-button" type="button">清空当前歌单</button>
+        </section>
+      </aside>
+    </main>
+
+    <footer id="player" aria-label="播放器">
+      <div class="player-track">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div><strong id="player-title">尚未开始演出</strong><small id="player-status">本地会话 · 不上传音频</small></div>
+      </div>
+      <div class="transport">
+        <button id="previous-button" type="button" aria-label="上一首" disabled>上一首</button>
+        <button id="play-button" class="play-button" type="button" aria-label="播放" disabled>播放</button>
+        <button id="next-button" type="button" aria-label="下一首" disabled>下一首</button>
+      </div>
+      <div class="timeline">
+        <span id="current-time">0:00</span>
+        <input id="progress" type="range" min="0" max="1000" value="0" aria-label="播放进度" disabled>
+        <span id="duration">0:00</span>
+      </div>
+      <div class="player-options">
+        <label for="volume">音量</label>
+        <input id="volume" type="range" min="0" max="100" value="70" aria-label="音量">
+        <button id="panel-button" class="text-button" type="button" aria-expanded="false">歌词 / 歌单</button>
+      </div>
+    </footer>
+  </div>
+
+  <input id="file-input" type="file" accept=".mp3,.wav,.ogg,.lrc,audio/mpeg,audio/wav,audio/ogg,text/plain" multiple hidden>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-card">
+      <header><h2 id="help-title">如何使用虚拟演唱会</h2><button class="text-button" value="close" aria-label="关闭说明">关闭</button></header>
+      <ol>
+        <li>点击“导入歌曲 / 歌词”，可同时多选音频和同名 LRC 文件。</li>
+        <li>点击播放，角色会随音乐能量摇摆，舞台灯光与粒子随之变化。</li>
+        <li>拖动舞台旋转视角，滚轮调整距离；“复位视角”回到正面。</li>
+        <li>点击歌词跳转播放时间；空格播放／暂停，左右方向键切换歌曲。</li>
+      </ol>
+      <h3>数据与版权</h3>
+      <p>音频只保留在当前页面会话，不上传服务器，刷新后需重新选择。请使用你合法获得的音频和歌词。本页面不内置商业歌曲或完整版权歌词。</p>
+      <h3>效果边界</h3>
+      <p>这是节奏驱动的虚拟演出，不是真实口型或动作捕捉。当前模型没有骨骼与口型绑定。模型与预览素材不纳入代码的 MIT 授权，详见仓库说明。</p>
+    </form>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
