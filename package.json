@@ -1,0 +1,28 @@
+{
+  "name": "virtual-xue-singer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "本地音频驱动的三维虚拟演唱会，支持节奏动作、舞台灯光、粒子与 LRC 同步歌词。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kang714/virtual-xue-singer.git"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/restore-assets.mjs",
+    "dev": "vite --host 0.0.0.0",
+    "prebuild": "node scripts/restore-assets.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.2"
+  }
+}
